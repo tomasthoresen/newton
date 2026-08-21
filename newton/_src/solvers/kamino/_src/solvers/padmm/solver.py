@@ -25,6 +25,7 @@ from ...dynamics.dual import DualProblem
 from ...geometry.contacts import ContactsKamino
 from ...kinematics.limits import LimitsKamino
 from ...linalg import IterativeSolver, RedundantRowShift
+from ...utils import logger as msg
 from ...utils.tile import get_block_dim, get_tile_size
 from ..common import check_uniform_redundancy_config, has_kinematic_loops
 from .kernels import (
@@ -312,7 +313,7 @@ class PADMMSolver:
         if use_graph_conditionals and not self._use_graph_conditionals:
             msg.warning(
                 "Graph conditionals are unavailable on this platform, "
-                "using unrolled for-loops over max iterations in PADMM solver."
+                "using unrolled for-loops over max iterations in the PADMM solver."
             )
         self._collect_info = collect_info
 
