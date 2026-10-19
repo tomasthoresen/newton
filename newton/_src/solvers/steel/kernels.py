@@ -24,6 +24,7 @@ from ..featherstone.kernels import (
     transform_spatial_inertia,
 )
 from ..solver import contact_friction_mode
+from ._hip import func_native
 from .friction import contact_tangent_basis
 from .friction_patches import (
     WARP_DETERMINISM_OFF,
@@ -1552,7 +1553,7 @@ def publish_fk_id_source(
     published_token[0] = source_token
 
 
-@wp.func_native("""
+@func_native("""
 #if defined(__CUDA_ARCH__)
     __syncwarp();
 #endif
