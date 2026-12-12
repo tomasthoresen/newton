@@ -21,6 +21,7 @@ from ..featherstone.kernels import (
     transform_spatial_inertia,
 )
 from ..solver import contact_friction_mode
+from . import _hip
 from ._hip import func_native
 from .friction import contact_tangent_basis
 from .friction_patches import (
@@ -2015,7 +2016,9 @@ def _get_tree_tau_kernel(lanes: int):
     return tree_tau
 
 
-@wp.func_native("""
+# Warp reads a native function's return annotation only when the decorator is spelled as an
+# attribute call (``x.func_native(...)``), so the returning snippets name the module.
+@_hip.func_native("""
 #if defined(__CUDA_ARCH__)
     int v = value;
     const int local = threadIdx.x & (width - 1);
@@ -2034,7 +2037,7 @@ def _tree_lane_inclusive_scan(value: int, width: int) -> int:
     ...
 
 
-@wp.func_native("""
+@_hip.func_native("""
 #if defined(__CUDA_ARCH__)
     return __shfl_sync(0xffffffffu, value, width - 1, width);
 #else
