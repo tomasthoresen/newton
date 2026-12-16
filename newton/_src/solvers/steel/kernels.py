@@ -257,6 +257,18 @@ ROW_SLOT_COUNT_PASS = wp.constant(1 << 30)
 CONTACT_ROW_FAMILIES = wp.constant(3)
 
 
+@wp.func_native("return fmaf(a, b, c);")
+def fused_multiply_add(a: float, b: float, c: float) -> float:
+    """Return ``a * b + c`` rounded once.
+
+    Writing the multiply-add as an explicit fused operation keeps its rounding
+    the same in every kernel that evaluates it. Left to the compiler, whether
+    ``a * b + c`` contracts into a fused multiply-add depends on the code around
+    it, so two kernels evaluating the same expression may differ in the last bit.
+    """
+    ...
+
+
 @wp.func
 def reserve_world_rows(
     mode: int,
@@ -2449,8 +2461,8 @@ def _get_tree_augmented_drives_kernel(lanes: int):
                     drive = drive and ke * dt * dt + kd * dt > 0.0
                     drive_K = float(0.0)
                     if drive:
-                        drive_K = stiffness_theta * ke * dt * dt + kd * dt
-                    K = drive_K + wp.max(joint_damping[dof_index], 0.0) * dt
+                        drive_K = fused_multiply_add(kd, dt, stiffness_theta * ke * dt * dt)
+                    K = fused_multiply_add(wp.max(joint_damping[dof_index], 0.0), dt, drive_K)
                     if not drive and K <= 0.0:
                         continue
                     u0 = float(0.0)
@@ -3581,10 +3593,10 @@ def prepare_articulation_augmented_drives(
             drive_K = float(0.0)
             if drive:
                 # theta weights the end-of-step position in the spring force (1: backward Euler).
-                drive_K = stiffness_theta * ke * dt * dt + kd * dt
+                drive_K = fused_multiply_add(kd, dt, stiffness_theta * ke * dt * dt)
             # The explicit -damping * qd remains in tau. This diagonal makes
             # its velocity dependence implicit without applying drive limits.
-            K = drive_K + wp.max(joint_damping[dof_index], 0.0) * dt
+            K = fused_multiply_add(wp.max(joint_damping[dof_index], 0.0), dt, drive_K)
             if not drive and K <= 0.0:
                 continue
 
