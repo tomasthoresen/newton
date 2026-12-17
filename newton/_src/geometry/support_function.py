@@ -32,6 +32,7 @@ from typing import Any
 
 import warp as wp
 
+from . import _hip
 from .types import GeoType
 
 # Relative deadband factor for box support-map sign decisions.
@@ -48,7 +49,7 @@ TRIANGLE_PRISM_EXTRUSION = 1.0
 """Depth [m] a triangle is extruded along -Z to give a heightfield cell volume."""
 
 
-@wp.func_native("""
+@_hip.func_native("""
 #if defined(__CUDA_ARCH__)
 return __frsqrt_rn(value);
 #else
@@ -60,7 +61,7 @@ def _support_rsqrt_rn(value: float) -> float:
     ...
 
 
-@wp.func_native("""
+@_hip.func_native("""
 #if defined(__CUDA_ARCH__)
 const unsigned int lane = threadIdx.x & 31u;
 return lane;
@@ -73,7 +74,7 @@ def _warp_lane() -> int:
     ...
 
 
-@wp.func_native("""
+@_hip.func_native("""
 #if defined(__CUDA_ARCH__)
 return 32;
 #else
@@ -85,7 +86,7 @@ def _warp_lane_count() -> int:
     ...
 
 
-@wp.func_native("""
+@_hip.func_native("""
 #if defined(__CUDA_ARCH__)
 float best_value = value;
 int best_index = index;
@@ -112,7 +113,7 @@ def _warp_first_argmax(value: float, index: int) -> int:
     ...
 
 
-@wp.func_native("""
+@_hip.func_native("""
 #if defined(__CUDA_ARCH__)
 return (int)__ballot_sync(0xffffffffu, predicate != 0);
 #else
@@ -127,7 +128,7 @@ def _warp_ballot(predicate: int) -> int:
     ...
 
 
-@wp.func_native("""
+@_hip.func_native("""
 #if defined(__CUDA_ARCH__)
 return __shfl_sync(0xffffffffu, value, source_lane);
 #else
