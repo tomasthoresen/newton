@@ -38,8 +38,8 @@ import warp as wp
 from ...core.reset import reset_world_selected
 from ...math.spatial import velocity_at_point
 from ...sim.enums import FRICTION_ROLLING_BIT, FRICTION_TORSIONAL_BIT, ShapeFrictionMode
+from ..hip_snippets import func_native
 from ..solver import contact_friction_mode
-from ._hip import func_native
 from .friction import contact_tangent_basis
 
 # Steel orders its own order-dependent atomics; Warp's deterministic lowering would overflow on its loops.
