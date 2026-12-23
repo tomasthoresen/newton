@@ -10,6 +10,7 @@ import numpy as np
 import warp as wp
 
 from ..geometry.utils import WARP_DETERMINISM_OFF
+from . import hip_snippets as _hip
 
 
 @wp.func_native("""
@@ -647,7 +648,7 @@ def get_constraint_coloring_kernel(
 #endif
 """
 
-    @wp.func_native(snippet)
+    @_hip.func_native(snippet)
     def color_constraints_cuda_native(
         tile: int,
         world_count: int,
@@ -709,7 +710,7 @@ def get_constraint_coloring_kernel(
     )
 
 
-@wp.func_native("""
+@_hip.func_native("""
 #if defined(__CUDA_ARCH__)
     __shared__ int warp_totals[32];
     const int lane = thread & 31;

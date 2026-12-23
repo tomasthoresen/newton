@@ -1,9 +1,9 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 The Newton Developers
 # SPDX-License-Identifier: Apache-2.0
 
-"""HIP support for the CUDA device branches of Steel's native snippets.
+"""HIP support for the CUDA device branches of the solvers' native snippets.
 
-Steel's native snippets guard their device code with ``#if defined(__CUDA_ARCH__)``
+Steel's and the constraint schedule's native snippets guard their device code with ``#if defined(__CUDA_ARCH__)``
 and use the CUDA warp-synchronous intrinsics with 32-bit lane masks, plus a little
 inline PTX (``prefetch.global.L1`` and the ``cp.async`` shared-memory staging). HIP's
 ``*_sync`` intrinsics require 64-bit masks and HIP has no PTX, so the snippets would
@@ -26,7 +26,7 @@ import re
 import warp as wp
 
 _CUDA_GUARD = "#if defined(__CUDA_ARCH__)"
-_DEVICE_GUARD = "#if defined(__CUDA_ARCH__) || defined(__HIP_DEVICE_COMPILE__)"
+_DEVICE_GUARD = "#if (defined(__CUDA_ARCH__) || defined(__HIP_DEVICE_COMPILE__))"
 
 # Inline PTX statements as the snippets write them, and the macro each becomes.
 _PTX_REWRITES = (

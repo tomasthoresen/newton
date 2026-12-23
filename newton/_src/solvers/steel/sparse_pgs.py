@@ -7,7 +7,7 @@ from functools import cache
 
 import warp as wp
 
-from ._hip import func_native
+from ..hip_snippets import func_native
 from .friction import FRICTION_PAIR_CUDA
 from .kernels import (
     MF_META_ROW_TYPE_BITS,

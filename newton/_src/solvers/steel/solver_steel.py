@@ -37,6 +37,7 @@ from ...sim import (
 )
 from ...sim.articulation import eval_fk, eval_jacobian, eval_mass_matrix
 from ...sim.enums import FRICTION_ROLLING_BIT, FRICTION_TORSIONAL_BIT, ShapeFrictionMode
+from .. import hip_snippets as _hip
 from ..constraint_schedule import (
     WorldRowSchedule,
     can_capture_condition,
@@ -46,9 +47,9 @@ from ..constraint_schedule import (
 )
 from ..coupled.interface import CouplingInterface
 from ..grid_coloring import GridColoring, IslandColors
+from ..hip_snippets import func_native
 from ..solver import SolverBase
 from . import contact_compliance as _contact_compliance
-from ._hip import func_native
 from ._testing import current_kernel_overrides
 from .contact_angular_friction import (
     accumulate_free_rigid_angular_wrenches,
@@ -412,7 +413,7 @@ def _frequency_weights(
     return lo / (damping + lo), a / (1.0 + a)
 
 
-@func_native("""
+@_hip.func_native("""
 #if defined(__CUDA_ARCH__)
     const int axis = candidate >> 1;
     const float lo = __shfl_sync(0xffffffffu, speed.c[0], axis & 31);
@@ -426,7 +427,7 @@ def _frequency_weights(
 def _limit_velocity(candidate: int, speed: wp.vec2) -> float: ...
 
 
-@func_native("""
+@_hip.func_native("""
 #if defined(__CUDA_ARCH__)
     const unsigned mask = 0xffffffffu;
     const unsigned changed = __ballot_sync(mask, updated != old);

@@ -13,7 +13,7 @@ from functools import cache
 import numpy as np
 import warp as wp
 
-from ._hip import func_native
+from ..hip_snippets import func_native
 from .kernels import WARP_DETERMINISM_OFF
 
 wp.set_module_options(WARP_DETERMINISM_OFF)
