@@ -7,6 +7,7 @@ from typing import Any
 
 import warp as wp
 
+from . import hip_snippets
 from .tendon_kernels import (
     _MIN_POSITIVE_COMPLIANCE,
     _material_sweep_contact_error,
@@ -16,7 +17,7 @@ from .tendon_kernels import (
 )
 
 
-@wp.func_native(r"""
+@hip_snippets.func_native(r"""
 #if defined(__CUDA_ARCH__)
     return __shfl_sync(0xffffffffu, value, source);
 #else
@@ -26,7 +27,7 @@ from .tendon_kernels import (
 def _lane_value(value: float, source: int) -> float: ...
 
 
-@wp.func_native(r"""
+@hip_snippets.func_native(r"""
 #if defined(__CUDA_ARCH__)
     return __all_sync(0xffffffffu, value);
 #else

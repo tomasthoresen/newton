@@ -7,6 +7,7 @@ import numpy as np
 import warp as wp
 
 from ..sim.tendon import TendonGuideType
+from . import hip_snippets
 from .tendon_kernels import (
     _MIN_POSITIVE_COMPLIANCE,
     TendonElasticity,
@@ -40,7 +41,7 @@ from .tendon_wrap_layout import MAX_AUTO_WRAP_PIECES, wrap_resolution
 _MAX_COOPERATIVE_SWEEP_TENDONS = 256
 
 
-@wp.func_native(r"""
+@hip_snippets.func_native(r"""
 #if defined(__CUDA_ARCH__)
     __syncwarp();
 #endif

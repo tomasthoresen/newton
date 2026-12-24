@@ -6,6 +6,8 @@
 import numpy as np
 import warp as wp
 
+from . import hip_snippets
+
 
 def _direct_parallel_ids(ids, segments, sm_count):
     """Reserve cooperative warps for chains without enough peers to saturate scalar CUDA."""
@@ -17,7 +19,7 @@ def _direct_parallel_ids(ids, segments, sm_count):
     return ids[peers <= budget]
 
 
-@wp.func_native(r"""
+@hip_snippets.func_native(r"""
 #if defined(__CUDA_ARCH__)
 constexpr int capacity = 256;
 constexpr unsigned mask = 0xffffffffu;
